@@ -877,4 +877,57 @@
     }
     function closeReportModal() {
       document.getElementById("reportModal").classList.add("hidden");
-      document.getElementBy
+      document.getElementById("reportModal").classList.remove("flex");
+    }
+    function toggleCustomReason() {
+      const sel = document.getElementById("reportReasonSelect").value;
+      const input = document.getElementById("reportCustomReason");
+      input.classList.toggle("hidden", sel !== "OTHER");
+    }
+    async function confirmReport() {
+      const rowIndex = document.getElementById("reportRowIndex").value;
+      const sel = document.getElementById("reportReasonSelect").value;
+      const custom = document.getElementById("reportCustomReason").value.trim();
+      const reason = sel === "OTHER" ? custom : sel;
+      if (!reason) return alert("請輸入異常原因！");
+
+      const btn = document.getElementById("confirmReportBtn");
+      btn.disabled = true;
+      btn.textContent = "回報中...";
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "report", rowIndex, reason })
+        });
+        const result = await res.json();
+        if (result.count >= 3) {
+          alert("已收到你的檢舉！因該帳號累積檢舉達 3 次，系統已自動將此登記無效並下架。");
+        } else {
+          alert(`已收到你的詐騙回報（目前累積 ${result.count}/3 次），卡片已亮起紅色警戒提醒其他粉絲！`);
+        }
+        closeReportModal();
+        fetchTickets();
+      } catch (err) {
+        alert("回報失敗，請稍後再試。");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "送出詐騙警示";
+      }
+    }
+
+    function openModal() {
+      document.getElementById("registerModal").classList.remove("hidden");
+      document.getElementById("registerModal").classList.add("flex");
+    }
+    function closeModal() {
+      document.getElementById("registerModal").classList.add("hidden");
+      document.getElementById("registerModal").classList.remove("flex");
+    }
+
+    initZoneSelects();
+    fetchTickets();
+  </script>
+</body>
+</html>
