@@ -341,12 +341,21 @@
           </h4>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label class="block text-xs text-emerald-200/80 mb-1">1. 場次日期 *</label>
-              <select name="haveDate" required class="w-full bg-[#13261f] border border-emerald-800 rounded-lg px-3 py-2 text-sm text-white">
-                <option value="3/5 (五)">3/5 (五) 7PM</option>
-                <option value="3/6 (六)">3/6 (六) 6PM</option>
-                <option value="3/7 (日)">3/7 (日) 5PM</option>
-              </select>
+              <label class="block text-xs text-yellow-300 font-semibold mb-1">5. 想換場次日期 *（可複選）</label>
+              <div class="grid grid-cols-3 gap-1.5">
+                <label class="cursor-pointer">               
+                  <input type="checkbox" name="wantDateCheck" value="3/5 (五)" class="peer sr-only" />
+                  <div class="text-center py-2 px-1 text-xs rounded-lg border border-emerald-800 bg-[#13261f] text-emerald-200 peer-checked:bg-yellow-500 peer-checked:text-slate-950 peer-checked:border-yellow-400 peer-checked:font-bold transition">3/5 (五)</div>
+                </label>
+                <label class="cursor-pointer">               
+                  <input type="checkbox" name="wantDateCheck" value="3/6 (六)" class="peer sr-only" />
+                  <div class="text-center py-2 px-1 text-xs rounded-lg border border-emerald-800 bg-[#13261f] text-emerald-200 peer-checked:bg-yellow-500 peer-checked:text-slate-950 peer-checked:border-yellow-400 peer-checked:font-bold transition">3/6 (六)</div>
+                </label>
+                <label class="cursor-pointer">               
+                  <input type="checkbox" name="wantDateCheck" value="3/7 (日)" class="peer sr-only" />
+                  <div class="text-center py-2 px-1 text-xs rounded-lg border border-emerald-800 bg-[#13261f] text-emerald-200 peer-checked:bg-yellow-500 peer-checked:text-slate-950 peer-checked:border-yellow-400 peer-checked:font-bold transition">3/7 (日)</div>
+                </label>
+              </div>
             </div>
             <div>
               <label class="block text-xs text-emerald-200/80 mb-1">持有區域 *</label>
@@ -805,9 +814,18 @@
       const payload = Object.fromEntries(formData.entries());
       payload.action = "create";
       payload.wantZone = Array.from(selectedWantZones).join(", ");
+
+      const checkedDates = Array.from(document.querySelectorAll('input[name="wantDateCheck"]:checked')).map(el => el.value);
+      if (checkedDates.length === 0) {
+        alert("請至少勾選一個「想換場次日期」！");
+        btn.disabled = false;
+        btn.textContent = "送出登記";
+        return;
+      }
+      payload.wantDate = checkedDates.length === 3 ? "3/5、3/6、3/7 皆可" : checkedDates.join("、");
+
       if (payload.haveQty === "1張") payload.haveConsecutive = "-";
       if (payload.wantQty === "1張") payload.wantConsecutive = "-";
-
       try {
         await fetch(SCRIPT_URL, {
           method: "POST",
